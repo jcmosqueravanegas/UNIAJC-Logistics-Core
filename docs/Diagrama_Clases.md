@@ -1,221 +1,216 @@
+
 # Diagrama de clases – UNIAJC Logistics Core
 
-Este diagrama representa la arquitectura del proyecto y las relaciones entre los cinco patrones de diseño implementados.
+Este diagrama representa la arquitectura del sistema y las relaciones entre los cinco patrones de diseño de comportamiento GoF implementados en el proyecto.
 
 ```mermaid
-
 classDiagram
-direction TB
+    direction TB
 
-class Cliente {
-  -String nombre
-  -boolean tieneHistorialPedidos
-  +getNombre() String
-  +tieneHistorialPedidos() boolean
-}
+    class Cliente {
+        -String nombre
+        -boolean tieneHistorialPedidos
+        +getNombre() String
+        +tieneHistorialPedidos() boolean
+    }
 
-class ItemPedido {
-  -String productoId
-  -int cantidad
-  +getProductoId() String
-  +getCantidad() int
-}
+    class ItemPedido {
+        -String productoId
+        -int cantidad
+        +getProductoId() String
+        +getCantidad() int
+    }
 
-class Pedido {
-  -String id
-  -Cliente cliente
-  -List~ItemPedido~ items
-  -BigDecimal monto
-  -String destino
-  +getId() String
-  +getCliente() Cliente
-  +getItems() List
-  +getMonto() BigDecimal
-  +getDestino() String
-}
+    class Pedido {
+        -String id
+        -Cliente cliente
+        -List~ItemPedido~ items
+        -BigDecimal monto
+        -String destino
+        +getId() String
+        +getCliente() Cliente
+        +getItems() List
+        +getMonto() BigDecimal
+        +getDestino() String
+    }
 
-class ValidadorPedido {
-  <<interface>>
-  +establecerSiguiente(ValidadorPedido)
-  +validar(Pedido) ResultadoValidacion
-}
+    class ValidadorPedido {
+        <<interface>>
+        +establecerSiguiente(ValidadorPedido)
+        +validar(Pedido) ResultadoValidacion
+    }
 
-class ValidadorBase {
-  <<abstract>>
-  -ValidadorPedido siguiente
-  +establecerSiguiente(ValidadorPedido)
-  +validar(Pedido) ResultadoValidacion
-  #validarActual(Pedido)* ResultadoValidacion
-}
+    class ValidadorBase {
+        <<abstract>>
+        -ValidadorPedido siguiente
+        +establecerSiguiente(ValidadorPedido)
+        +validar(Pedido) ResultadoValidacion
+        #validarActual(Pedido)* ResultadoValidacion
+    }
 
-class ValidadorStock
-class ValidadorFraude
-class ValidadorCobertura
-class CadenaValidacionPedido {
-  -ValidadorPedido inicio
-  +validar(Pedido) ResultadoValidacion
-}
+    class ValidadorStock
+    class ValidadorFraude
+    class ValidadorCobertura
 
-class ResultadoValidacion {
-  <<record>>
-  +boolean aprobado
-  +String motivo
-}
+    class CadenaValidacionPedido {
+        -ValidadorPedido inicio
+        +validar(Pedido) ResultadoValidacion
+    }
 
-class EstadoPedido {
-  <<interface>>
-  +pagar(ContextoPedido)
-  +iniciarPreparacion(ContextoPedido)
-  +enviar(ContextoPedido)
-  +entregar(ContextoPedido)
-  +cancelar(ContextoPedido)
-  +nombre() String
-}
+    class ResultadoValidacion {
+        <<record>>
+        +boolean aprobado
+        +String motivo
+    }
 
-class EstadoBase {
-  <<abstract>>
-}
+    class EstadoPedido {
+        <<interface>>
+        +pagar(ContextoPedido)
+        +iniciarPreparacion(ContextoPedido)
+        +enviar(ContextoPedido)
+        +entregar(ContextoPedido)
+        +cancelar(ContextoPedido)
+        +nombre() String
+    }
 
-class EstadoPendiente
-class EstadoPagado
-class EstadoEnPreparacion
-class EstadoEnviado
-class EstadoEntregado
-class EstadoCancelado
+    class EstadoBase {
+        <<abstract>>
+    }
 
-class ContextoPedido {
-  -EstadoPedido estado
-  -String pedidoId
-  -GestorEventosPedido gestorEventos
-  +pagar()
-  +iniciarPreparacion()
-  +enviar()
-  +entregar()
-  +cancelar()
-  +obtenerEstado() String
-  +cambiarEstado(EstadoPedido)
-}
+    class EstadoPendiente
+    class EstadoPagado
+    class EstadoEnPreparacion
+    class EstadoEnviado
+    class EstadoEntregado
+    class EstadoCancelado
 
-class EstrategiaEnvio {
-  <<interface>>
-  +calcularCosto(BigDecimal) BigDecimal
-  +nombre() String
-}
+    class ContextoPedido {
+        -EstadoPedido estado
+        -String pedidoId
+        -GestorEventosPedido gestorEventos
+        +pagar()
+        +iniciarPreparacion()
+        +enviar()
+        +entregar()
+        +cancelar()
+        +obtenerEstado() String
+        +cambiarEstado(EstadoPedido)
+    }
 
-class EnvioEstandar
-class EnvioExpress
-class EnvioInternacional
+    class EstrategiaEnvio {
+        <<interface>>
+        +calcularCosto(BigDecimal) BigDecimal
+        +nombre() String
+    }
 
-class CalculadoraEnvio {
-  -EstrategiaEnvio estrategia
-  -boolean pagoConfirmado
-  +cambiarEstrategia(EstrategiaEnvio)
-  +calcular(BigDecimal) BigDecimal
-  +obtenerModalidad() String
-  +confirmarPago()
-}
+    class EnvioEstandar
+    class EnvioExpress
+    class EnvioInternacional
 
-class ObservadorPedido {
-  <<interface>>
-  +actualizar(EventoPedido)
-}
+    class CalculadoraEnvio {
+        -EstrategiaEnvio estrategia
+        -boolean pagoConfirmado
+        +cambiarEstrategia(EstrategiaEnvio)
+        +calcular(BigDecimal) BigDecimal
+        +obtenerModalidad() String
+        +confirmarPago()
+    }
 
-class EventoPedido {
-  <<record>>
-  +String pedidoId
-  +String estadoAnterior
-  +String estadoNuevo
-  +LocalDateTime fecha
-}
+    class ObservadorPedido {
+        <<interface>>
+        +actualizar(EventoPedido)
+    }
 
-class GestorEventosPedido {
-  -List~ObservadorPedido~ observadores
-  +suscribir(ObservadorPedido)
-  +desuscribir(ObservadorPedido)
-  +notificar(EventoPedido)
-}
+    class EventoPedido {
+        <<record>>
+        +String pedidoId
+        +String estadoAnterior
+        +String estadoNuevo
+        +LocalDateTime fecha
+    }
 
-class ClienteNotificador
-class BodegaListener
-class AuditoriaLogger
+    class GestorEventosPedido {
+        -List~ObservadorPedido~ observadores
+        +suscribir(ObservadorPedido)
+        +desuscribir(ObservadorPedido)
+        +notificar(EventoPedido)
+    }
 
-class ComandoPedido {
-  <<interface>>
-  +ejecutar()
-  +deshacer()
-}
+    class ClienteNotificador
+    class BodegaListener
+    class AuditoriaLogger
 
-class DatosAdministrativosPedido {
-  -BigDecimal monto
-  -String direccionEntrega
-  -boolean enviado
-  +aplicarDescuento(BigDecimal)
-  +cambiarDireccion(String)
-  +marcarEnviado()
-}
+    class ComandoPedido {
+        <<interface>>
+        +ejecutar()
+        +deshacer()
+    }
 
-class AplicarDescuentoCommand {
-  -DatosAdministrativosPedido receptor
-  -BigDecimal porcentaje
-  +ejecutar()
-  +deshacer()
-}
+    class DatosAdministrativosPedido {
+        -BigDecimal monto
+        -String direccionEntrega
+        -boolean enviado
+        +aplicarDescuento(BigDecimal)
+        +cambiarDireccion(String)
+        +marcarEnviado()
+    }
 
-class CambiarDireccionCommand {
-  -DatosAdministrativosPedido receptor
-  -String nuevaDireccion
-  +ejecutar()
-  +deshacer()
-}
+    class AplicarDescuentoCommand {
+        -DatosAdministrativosPedido receptor
+        -BigDecimal porcentaje
+        +ejecutar()
+        +deshacer()
+    }
 
-class InvocadorComandos {
-  -Stack~ComandoPedido~ historial
-  +ejecutar(ComandoPedido)
-  +deshacerUltimo()
-  +cantidadComandosEjecutados() int
-}
+    class CambiarDireccionCommand {
+        -DatosAdministrativosPedido receptor
+        -String nuevaDireccion
+        +ejecutar()
+        +deshacer()
+    }
 
-ValidadorPedido <|.. ValidadorBase
-ValidadorBase <|-- ValidadorStock
-ValidadorBase <|-- ValidadorFraude
-ValidadorBase <|-- ValidadorCobertura
-CadenaValidacionPedido --> ValidadorPedido
-ValidadorBase --> ValidadorPedido
-ValidadorPedido --> ResultadoValidacion
+    class InvocadorComandos {
+        -Stack~ComandoPedido~ historial
+        +ejecutar(ComandoPedido)
+        +deshacerUltimo()
+        +cantidadComandosEjecutados() int
+    }
 
-Pedido --> Cliente
-Pedido *-- ItemPedido
+    ValidadorPedido <|.. ValidadorBase
+    ValidadorBase <|-- ValidadorStock
+    ValidadorBase <|-- ValidadorFraude
+    ValidadorBase <|-- ValidadorCobertura
+    CadenaValidacionPedido --> ValidadorPedido
+    ValidadorBase --> ValidadorPedido
+    ValidadorPedido --> ResultadoValidacion
 
-EstadoPedido <|.. EstadoBase
-EstadoBase <|-- EstadoPendiente
-EstadoBase <|-- EstadoPagado
-EstadoBase <|-- EstadoEnPreparacion
-EstadoBase <|-- EstadoEnviado
-EstadoBase <|-- EstadoEntregado
-EstadoBase <|-- EstadoCancelado
-ContextoPedido o-- EstadoPedido
-ContextoPedido --> GestorEventosPedido
+    Pedido --> Cliente
+    Pedido *-- ItemPedido
 
-EstrategiaEnvio <|.. EnvioEstandar
-EstrategiaEnvio <|.. EnvioExpress
-EstrategiaEnvio <|.. EnvioInternacional
-CalculadoraEnvio o-- EstrategiaEnvio
+    EstadoPedido <|.. EstadoBase
+    EstadoBase <|-- EstadoPendiente
+    EstadoBase <|-- EstadoPagado
+    EstadoBase <|-- EstadoEnPreparacion
+    EstadoBase <|-- EstadoEnviado
+    EstadoBase <|-- EstadoEntregado
+    EstadoBase <|-- EstadoCancelado
+    ContextoPedido o-- EstadoPedido
+    ContextoPedido --> GestorEventosPedido
 
-ObservadorPedido <|.. ClienteNotificador
-ObservadorPedido <|.. BodegaListener
-ObservadorPedido <|.. AuditoriaLogger
-GestorEventosPedido o-- ObservadorPedido
-GestorEventosPedido --> EventoPedido
+    EstrategiaEnvio <|.. EnvioEstandar
+    EstrategiaEnvio <|.. EnvioExpress
+    EstrategiaEnvio <|.. EnvioInternacional
+    CalculadoraEnvio o-- EstrategiaEnvio
 
-ComandoPedido <|.. AplicarDescuentoCommand
-ComandoPedido <|.. CambiarDireccionCommand
-AplicarDescuentoCommand --> DatosAdministrativosPedido
-CambiarDireccionCommand --> DatosAdministrativosPedido
-InvocadorComandos o-- ComandoPedido
+    ObservadorPedido <|.. ClienteNotificador
+    ObservadorPedido <|.. BodegaListener
+    ObservadorPedido <|.. AuditoriaLogger
+    GestorEventosPedido o-- ObservadorPedido
+    GestorEventosPedido --> EventoPedido
 
-# Diagrama de clases – UNIAJC Logistics Core
-
-Este diagrama representa la estructura del proyecto y las relaciones entre las clases que implementan los cinco patrones de diseño GoF.
-
-```mermaid
+    ComandoPedido <|.. AplicarDescuentoCommand
+    ComandoPedido <|.. CambiarDireccionCommand
+    AplicarDescuentoCommand --> DatosAdministrativosPedido
+    CambiarDireccionCommand --> DatosAdministrativosPedido
+    InvocadorComandos o-- ComandoPedido
 ```
