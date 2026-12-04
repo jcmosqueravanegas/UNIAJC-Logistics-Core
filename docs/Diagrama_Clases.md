@@ -1,4 +1,3 @@
-
 # Diagrama de clases – UNIAJC Logistics Core
 
 Este diagrama representa la arquitectura del sistema y las relaciones entre los cinco patrones de diseño de comportamiento GoF implementados en el proyecto.
@@ -45,7 +44,7 @@ classDiagram
         -ValidadorPedido siguiente
         +establecerSiguiente(ValidadorPedido)
         +validar(Pedido) ResultadoValidacion
-        #validarActual(Pedido)* ResultadoValidacion
+        #validarActual(Pedido) ResultadoValidacion
     }
 
     class ValidadorStock
@@ -142,31 +141,36 @@ classDiagram
 
     class ComandoPedido {
         <<interface>>
-        +ejecutar()
-        +deshacer()
+        +execute()
+        +undo()
     }
 
     class DatosAdministrativosPedido {
         -BigDecimal monto
         -String direccionEntrega
         -boolean enviado
+        +obtenerMonto() BigDecimal
+        +obtenerDireccionEntrega() String
+        +estaEnviado() boolean
         +aplicarDescuento(BigDecimal)
         +cambiarDireccion(String)
-        +marcarEnviado()
+        +restaurarMonto(BigDecimal)
+        +restaurarDireccion(String)
+        +marcarComoEnviado()
     }
 
     class AplicarDescuentoCommand {
         -DatosAdministrativosPedido receptor
         -BigDecimal porcentaje
-        +ejecutar()
-        +deshacer()
+        +execute()
+        +undo()
     }
 
     class CambiarDireccionCommand {
         -DatosAdministrativosPedido receptor
         -String nuevaDireccion
-        +ejecutar()
-        +deshacer()
+        +execute()
+        +undo()
     }
 
     class InvocadorComandos {

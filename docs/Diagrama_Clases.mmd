@@ -1,4 +1,5 @@
 
+
 classDiagram
 direction TB
 
@@ -46,6 +47,7 @@ class ValidadorBase {
 class ValidadorStock
 class ValidadorFraude
 class ValidadorCobertura
+
 class CadenaValidacionPedido {
   -ValidadorPedido inicio
   +validar(Pedido) ResultadoValidacion
@@ -136,31 +138,36 @@ class AuditoriaLogger
 
 class ComandoPedido {
   <<interface>>
-  +ejecutar()
-  +deshacer()
+  +execute()
+  +undo()
 }
 
 class DatosAdministrativosPedido {
   -BigDecimal monto
   -String direccionEntrega
   -boolean enviado
+  +obtenerMonto() BigDecimal
+  +obtenerDireccionEntrega() String
+  +estaEnviado() boolean
   +aplicarDescuento(BigDecimal)
   +cambiarDireccion(String)
-  +marcarEnviado()
+  +restaurarMonto(BigDecimal)
+  +restaurarDireccion(String)
+  +marcarComoEnviado()
 }
 
 class AplicarDescuentoCommand {
   -DatosAdministrativosPedido receptor
   -BigDecimal porcentaje
-  +ejecutar()
-  +deshacer()
+  +execute()
+  +undo()
 }
 
 class CambiarDireccionCommand {
   -DatosAdministrativosPedido receptor
   -String nuevaDireccion
-  +ejecutar()
-  +deshacer()
+  +execute()
+  +undo()
 }
 
 class InvocadorComandos {
